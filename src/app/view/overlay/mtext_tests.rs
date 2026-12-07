@@ -661,11 +661,17 @@ fn inline_colour_seven_follows_the_background_and_other_colours_stay() {
 
 #[test]
 fn truetype_letters_are_filled_and_dark_on_a_light_sheet() {
+    // The bundled web font, on every machine (a CI runner has no Arial).
+    let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/web/fonts/latin.ttf"))
+        .expect("bundled web font");
+    let (family, _) =
+        crate::scene::text::sysfont::register_font_file("MTextPreview-Test.ttf", &bytes)
+            .expect("a face");
     let mut app = app_with("F");
     let scene = &mut app.tabs[1].scene;
     if let Some(style) = scene.session.document.text_styles.get_mut("Standard") {
-        style.font_file = "arial.ttf".to_string();
-        style.true_type_font = "Arial".to_string();
+        style.font_file = "MTextPreview-Test.ttf".to_string();
+        style.true_type_font = family;
     }
     scene.view_state.paper_bg_color = [1.0; 4];
     scene.session.document.add_layout("Sheet").unwrap();
